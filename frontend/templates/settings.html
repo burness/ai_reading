@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>设置 - AI Reading</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="../static/css/style.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <img src="../static/images/logo.svg" alt="AI Reading Logo">
+                AI Reading
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">
+                            <i class="bi bi-search me-1"></i>搜索下载
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="summary.html">
+                            <i class="bi bi-file-text me-1"></i>论文总结
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="library.html">
+                            <i class="bi bi-collection me-1"></i>论文库
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="settings.html">
+                            <i class="bi bi-gear me-1"></i>设置
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="container">
+            <div class="row mb-4">
+                <div class="col">
+                    <h2 class="mb-3">
+                        <i class="bi bi-gear me-2"></i>系统设置
+                    </h2>
+                    <p class="text-muted">配置系统参数和用户偏好</p>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="settings-section">
+                        <h5><i class="bi bi-key me-2"></i>API 配置</h5>
+                        <form id="apiConfigForm">
+                            <div class="mb-3">
+                                <label class="form-label">API Key</label>
+                                <div class="input-group">
+                                    <input type="password" class="form-control" id="openaiApiKey" 
+                                           placeholder="sk-... (本地模型可留空)">
+                                    <button class="btn btn-outline-secondary" type="button" 
+                                            onclick="togglePasswordVisibility('openaiApiKey')">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
+                                <small class="text-muted">API 密钥，本地大模型服务（如 Ollama）可留空</small>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">API Base URL</label>
+                                <input type="text" class="form-control" id="apiBaseUrl" 
+                                       placeholder="https://api.openai.com/v1 或 http://localhost:11434/v1">
+                                <small class="text-muted">API 端点地址，本地模型如 Ollama 填 http://localhost:11434/v1</small>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">模型选择</label>
+                                <input type="text" class="form-control" id="modelSelect" 
+                                       list="modelList" placeholder="输入模型名称或从列表选择"
+                                       autocomplete="off">
+                                <datalist id="modelList">
+                                    <option value="gpt-3.5-turbo">
+                                    <option value="gpt-4">
+                                    <option value="gpt-4-turbo">
+                                    <option value="gpt-4o">
+                                    <option value="gpt-4o-mini">
+                                    <option value="claude-3-opus">
+                                    <option value="claude-3-sonnet">
+                                    <option value="claude-3-haiku">
+                                    <option value="deepseek-chat">
+                                    <option value="deepseek-coder">
+                                    <option value="qwen-turbo">
+                                    <option value="qwen-plus">
+                                    <option value="qwen-max">
+                                    <option value="llama3">
+                                    <option value="llama3:8b">
+                                    <option value="llama3:70b">
+                                    <option value="qwen2:7b">
+                                    <option value="qwen2:72b">
+                                    <option value="mistral">
+                                    <option value="codellama">
+                                </datalist>
+                                <small class="text-muted">输入模型名称，如 gpt-4o、llama3、qwen2 等</small>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle me-1"></i>保存配置
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="settings-section">
+                        <h5><i class="bi bi-download me-2"></i>下载设置</h5>
+                        <form id="downloadConfigForm">
+                            <div class="mb-3">
+                                <label class="form-label">下载目录</label>
+                                <input type="text" class="form-control" id="downloadDir" 
+                                       placeholder="./data/papers">
+                                <small class="text-muted">论文下载保存的目录路径</small>
+                            </div>
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="autoSaveMetadata">
+                                    <label class="form-check-label" for="autoSaveMetadata">
+                                        自动保存论文元数据
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="downloadPdfOnSave">
+                                    <label class="form-check-label" for="downloadPdfOnSave">
+                                        保存时自动下载 PDF
+                                    </label>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle me-1"></i>保存设置
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="settings-section">
+                        <h5><i class="bi bi-translate me-2"></i>翻译设置</h5>
+                        <form id="translationConfigForm">
+                            <div class="mb-3">
+                                <label class="form-label">默认源语言</label>
+                                <select class="form-select" id="defaultSourceLang">
+                                    <option value="">自动检测</option>
+                                    <option value="en">English</option>
+                                    <option value="zh">中文</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">默认目标语言</label>
+                                <select class="form-select" id="defaultTargetLang">
+                                    <option value="zh">中文</option>
+                                    <option value="en">English</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="enableCache" checked>
+                                    <label class="form-check-label" for="enableCache">
+                                        启用翻译缓存
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">缓存有效期（天）</label>
+                                <input type="number" class="form-control" id="cacheExpiry" 
+                                       value="30" min="1" max="365">
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle me-1"></i>保存设置
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="settings-section">
+                        <h5><i class="bi bi-palette me-2"></i>界面设置</h5>
+                        <form id="uiConfigForm">
+                            <div class="mb-3">
+                                <label class="form-label">每页显示数量</label>
+                                <select class="form-select" id="itemsPerPage">
+                                    <option value="10">10 条</option>
+                                    <option value="20">20 条</option>
+                                    <option value="50">50 条</option>
+                                    <option value="100">100 条</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="enableAnimations" checked>
+                                    <label class="form-check-label" for="enableAnimations">
+                                        启用动画效果
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="compactView">
+                                    <label class="form-check-label" for="compactView">
+                                        紧凑视图模式
+                                    </label>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle me-1"></i>保存设置
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <i class="bi bi-info-circle me-2"></i>系统信息
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <strong>版本:</strong>
+                                <p class="mb-0 text-muted">1.0.0</p>
+                            </div>
+                            <div class="mb-3">
+                                <strong>后端状态:</strong>
+                                <p class="mb-0">
+                                    <span id="backendStatus" class="status-badge pending">检测中...</span>
+                                </p>
+                            </div>
+                            <div class="mb-3">
+                                <strong>数据库:</strong>
+                                <p class="mb-0 text-muted" id="dbInfo">-</p>
+                            </div>
+                            <button class="btn btn-outline-primary w-100" onclick="checkBackendHealth()">
+                                <i class="bi bi-arrow-repeat me-1"></i>检查连接
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <i class="bi bi-database me-2"></i>数据管理
+                        </div>
+                        <div class="card-body">
+                            <button class="btn btn-outline-primary w-100 mb-2" onclick="exportData()">
+                                <i class="bi bi-download me-1"></i>导出数据
+                            </button>
+                            <button class="btn btn-outline-primary w-100 mb-2" onclick="importData()">
+                                <i class="bi bi-upload me-1"></i>导入数据
+                            </button>
+                            <button class="btn btn-outline-danger w-100" onclick="clearAllData()">
+                                <i class="bi bi-trash me-1"></i>清除所有数据
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <i class="bi bi-folder me-2"></i>存储信息
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span>论文库</span>
+                                    <span id="paperCount">0 篇</span>
+                                </div>
+                                <div class="progress">
+                                    <div class="progress-bar" id="paperStorageBar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span>翻译缓存</span>
+                                    <span id="cacheSize">0 条</span>
+                                </div>
+                                <div class="progress">
+                                    <div class="progress-bar bg-info" id="cacheStorageBar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span>已下载文件</span>
+                                    <span id="downloadedCount">0 个</span>
+                                </div>
+                                <div class="progress">
+                                    <div class="progress-bar bg-success" id="downloadedStorageBar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="bi bi-question-circle me-2"></i>帮助与支持
+                        </div>
+                        <div class="card-body">
+                            <a href="#" class="btn btn-outline-primary w-100 mb-2">
+                                <i class="bi bi-book me-1"></i>使用文档
+                            </a>
+                            <a href="#" class="btn btn-outline-primary w-100 mb-2">
+                                <i class="bi bi-github me-1"></i>GitHub
+                            </a>
+                            <a href="#" class="btn btn-outline-primary w-100">
+                                <i class="bi bi-envelope me-1"></i>反馈问题
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <input type="file" id="importFileInput" accept=".json" style="display: none;">
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../static/js/api.js"></script>
+    <script src="../static/js/utils.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSettings();
+            checkBackendHealth();
+            loadStorageInfo();
+        });
+
+        function loadSettings() {
+            const settings = JSON.parse(localStorage.getItem('aiReadingSettings') || '{}');
+            
+            if (settings.api) {
+                document.getElementById('openaiApiKey').value = settings.api.openaiKey || '';
+                document.getElementById('apiBaseUrl').value = settings.api.baseUrl || '';
+                document.getElementById('modelSelect').value = settings.api.model || 'gpt-4o-mini';
+            }
+            
+            if (settings.download) {
+                document.getElementById('downloadDir').value = settings.download.dir || './data/papers';
+                document.getElementById('autoSaveMetadata').checked = settings.download.autoSaveMetadata || false;
+                document.getElementById('downloadPdfOnSave').checked = settings.download.downloadPdf || false;
+            }
+            
+            if (settings.translation) {
+                document.getElementById('defaultSourceLang').value = settings.translation.sourceLang || '';
+                document.getElementById('defaultTargetLang').value = settings.translation.targetLang || 'zh';
+                document.getElementById('enableCache').checked = settings.translation.enableCache !== false;
+                document.getElementById('cacheExpiry').value = settings.translation.cacheExpiry || 30;
+            }
+            
+            if (settings.ui) {
+                document.getElementById('itemsPerPage').value = settings.ui.itemsPerPage || 10;
+                document.getElementById('enableAnimations').checked = settings.ui.enableAnimations !== false;
+                document.getElementById('compactView').checked = settings.ui.compactView || false;
+            }
+        }
+
+        function saveSettings(category, data) {
+            const settings = JSON.parse(localStorage.getItem('aiReadingSettings') || '{}');
+            settings[category] = data;
+            localStorage.setItem('aiReadingSettings', JSON.stringify(settings));
+        }
+
+        document.getElementById('apiConfigForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            saveSettings('api', {
+                openaiKey: document.getElementById('openaiApiKey').value,
+                baseUrl: document.getElementById('apiBaseUrl').value,
+                model: document.getElementById('modelSelect').value
+            });
+            Utils.showToast('API 配置已保存', 'success');
+        });
+
+        document.getElementById('downloadConfigForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            saveSettings('download', {
+                dir: document.getElementById('downloadDir').value,
+                autoSaveMetadata: document.getElementById('autoSaveMetadata').checked,
+                downloadPdf: document.getElementById('downloadPdfOnSave').checked
+            });
+            Utils.showToast('下载设置已保存', 'success');
+        });
+
+        document.getElementById('translationConfigForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            saveSettings('translation', {
+                sourceLang: document.getElementById('defaultSourceLang').value,
+                targetLang: document.getElementById('defaultTargetLang').value,
+                enableCache: document.getElementById('enableCache').checked,
+                cacheExpiry: parseInt(document.getElementById('cacheExpiry').value)
+            });
+            Utils.showToast('翻译设置已保存', 'success');
+        });
+
+        document.getElementById('uiConfigForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            saveSettings('ui', {
+                itemsPerPage: parseInt(document.getElementById('itemsPerPage').value),
+                enableAnimations: document.getElementById('enableAnimations').checked,
+                compactView: document.getElementById('compactView').checked
+            });
+            Utils.showToast('界面设置已保存', 'success');
+        });
+
+        function togglePasswordVisibility(inputId) {
+            const input = document.getElementById(inputId);
+            const icon = input.nextElementSibling.querySelector('i');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('bi-eye');
+                icon.classList.add('bi-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('bi-eye-slash');
+                icon.classList.add('bi-eye');
+            }
+        }
+
+        async function checkBackendHealth() {
+            const statusBadge = document.getElementById('backendStatus');
+            statusBadge.className = 'status-badge processing';
+            statusBadge.textContent = '检测中...';
+            
+            try {
+                const response = await API.healthCheck();
+                
+                if (response.status === 'healthy') {
+                    statusBadge.className = 'status-badge completed';
+                    statusBadge.textContent = '正常';
+                    document.getElementById('dbInfo').textContent = 'SQLite';
+                } else {
+                    throw new Error('Unhealthy');
+                }
+            } catch (error) {
+                statusBadge.className = 'status-badge failed';
+                statusBadge.textContent = '离线';
+                document.getElementById('dbInfo').textContent = '未连接';
+            }
+        }
+
+        async function loadStorageInfo() {
+            try {
+                const [papersRes, downloadedRes] = await Promise.all([
+                    API.getPapers(1000),
+                    API.getDownloadedPapers()
+                ]);
+                
+                const paperCount = papersRes.data.papers?.length || 0;
+                const downloadedCount = downloadedRes.data.papers?.length || 0;
+                
+                document.getElementById('paperCount').textContent = paperCount + ' 篇';
+                document.getElementById('downloadedCount').textContent = downloadedCount + ' 个';
+                
+                const maxCount = 100;
+                document.getElementById('paperStorageBar').style.width = 
+                    Math.min(paperCount / maxCount * 100, 100) + '%';
+                document.getElementById('downloadedStorageBar').style.width = 
+                    Math.min(downloadedCount / maxCount * 100, 100) + '%';
+                
+                const cacheData = JSON.parse(localStorage.getItem('translationCache') || '{}');
+                const cacheCount = Object.keys(cacheData).length;
+                document.getElementById('cacheSize').textContent = cacheCount + ' 条';
+                document.getElementById('cacheStorageBar').style.width = 
+                    Math.min(cacheCount / 1000 * 100, 100) + '%';
+            } catch (error) {
+                console.error('加载存储信息失败:', error);
+            }
+        }
+
+        async function exportData() {
+            try {
+                Utils.showLoading();
+                
+                const [papersRes, settings] = await Promise.all([
+                    API.getPapers(10000),
+                    Promise.resolve(JSON.parse(localStorage.getItem('aiReadingSettings') || '{}'))
+                ]);
+                
+                const exportData = {
+                    version: '1.0.0',
+                    exportDate: new Date().toISOString(),
+                    papers: papersRes.data.papers || [],
+                    settings: settings
+                };
+                
+                const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `ai-reading-backup-${new Date().toISOString().split('T')[0]}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                Utils.showToast('数据导出成功', 'success');
+            } catch (error) {
+                Utils.showToast('导出失败: ' + Utils.getErrorMessage(error), 'error');
+            } finally {
+                Utils.hideLoading();
+            }
+        }
+
+        function importData() {
+            document.getElementById('importFileInput').click();
+        }
+
+        document.getElementById('importFileInput').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            try {
+                Utils.showLoading();
+                
+                const text = await file.text();
+                const data = JSON.parse(text);
+                
+                if (!data.papers || !Array.isArray(data.papers)) {
+                    throw new Error('无效的备份文件格式');
+                }
+                
+                let importCount = 0;
+                for (const paper of data.papers) {
+                    try {
+                        await API.createPaper(paper);
+                        importCount++;
+                    } catch (error) {
+                        console.error('导入论文失败:', paper.title, error);
+                    }
+                }
+                
+                if (data.settings) {
+                    localStorage.setItem('aiReadingSettings', JSON.stringify(data.settings));
+                    loadSettings();
+                }
+                
+                Utils.showToast(`成功导入 ${importCount} 篇论文`, 'success');
+                loadStorageInfo();
+            } catch (error) {
+                Utils.showToast('导入失败: ' + Utils.getErrorMessage(error), 'error');
+            } finally {
+                Utils.hideLoading();
+                e.target.value = '';
+            }
+        });
+
+        async function clearAllData() {
+            if (!confirm('确定要清除所有数据吗？此操作不可恢复！')) {
+                return;
+            }
+            
+            if (!confirm('再次确认：这将删除所有论文记录和设置！')) {
+                return;
+            }
+            
+            try {
+                Utils.showLoading();
+                
+                const papers = await API.getPapers(10000);
+                
+                for (const paper of papers.data.papers || []) {
+                    await API.deletePaper(paper.id);
+                }
+                
+                localStorage.removeItem('aiReadingSettings');
+                localStorage.removeItem('translationCache');
+                
+                Utils.showToast('所有数据已清除', 'success');
+                loadSettings();
+                loadStorageInfo();
+            } catch (error) {
+                Utils.showToast('清除数据失败: ' + Utils.getErrorMessage(error), 'error');
+            } finally {
+                Utils.hideLoading();
+            }
+        }
+    </script>
+    
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="author-info">
+                    <div class="author-avatar">BD</div>
+                    <div class="author-details">
+                        <h6>Burness Duan</h6>
+                        <p>Distributed ML System Developer</p>
+                    </div>
+                </div>
+                <div class="footer-links">
+                    <a href="https://github.com/burness" target="_blank"><i class="bi bi-github me-1"></i>GitHub</a>
+                    <a href="mailto:burness1990@gmail.com"><i class="bi bi-envelope me-1"></i>Email</a>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2024 AI Reading by Burness Duan. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

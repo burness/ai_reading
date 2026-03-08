@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>论文库管理 - AI Reading</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="../static/css/style.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <img src="../static/images/logo.svg" alt="AI Reading Logo">
+                AI Reading
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">
+                            <i class="bi bi-search me-1"></i>搜索下载
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="summary.html">
+                            <i class="bi bi-file-text me-1"></i>论文总结
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="library.html">
+                            <i class="bi bi-collection me-1"></i>论文库
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="settings.html">
+                            <i class="bi bi-gear me-1"></i>设置
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="container">
+            <div class="row mb-4">
+                <div class="col">
+                    <h2 class="mb-3">
+                        <i class="bi bi-collection me-2"></i>论文库管理
+                    </h2>
+                    <p class="text-muted">浏览和管理已保存的论文</p>
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card stat-card">
+                        <div class="stat-number" id="totalPapers">0</div>
+                        <div class="stat-label">总论文数</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card stat-card">
+                        <div class="stat-number" id="totalTags">0</div>
+                        <div class="stat-label">标签数</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card stat-card">
+                        <div class="stat-number" id="downloadedPapers">0</div>
+                        <div class="stat-label">已下载</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card stat-card">
+                        <div class="stat-number" id="recentPapers">0</div>
+                        <div class="stat-label">本周新增</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="search-box">
+                                <i class="bi bi-search search-icon"></i>
+                                <input type="text" class="form-control" id="searchInput" 
+                                       placeholder="搜索论文...">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <select class="form-select" id="tagFilter">
+                                <option value="">所有标签</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <button class="btn btn-primary w-100" onclick="showAddPaperModal()">
+                                <i class="bi bi-plus-circle me-1"></i>添加论文
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-3" id="tagCloud">
+            </div>
+
+            <div id="papersList">
+                <div class="empty-state">
+                    <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+                    <p class="mt-3">论文库为空</p>
+                </div>
+            </div>
+
+            <nav id="pagination" class="mt-4">
+                <ul class="pagination">
+                </ul>
+            </nav>
+        </div>
+    </div>
+
+    <div class="modal fade" id="paperModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="paperModalTitle">添加论文</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="paperForm">
+                        <input type="hidden" id="paperId">
+                        <div class="mb-3">
+                            <label class="form-label">标题 *</label>
+                            <input type="text" class="form-control" id="paperTitle" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">作者</label>
+                            <input type="text" class="form-control" id="paperAuthors" 
+                                   placeholder="多个作者用逗号分隔">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">摘要</label>
+                            <textarea class="form-control" id="paperAbstract" rows="4"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">arXiv ID</label>
+                            <input type="text" class="form-control" id="paperArxivId" 
+                                   placeholder="例如: 2301.00001">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">标签</label>
+                            <input type="text" class="form-control" id="paperTags" 
+                                   placeholder="多个标签用逗号分隔">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">笔记</label>
+                            <textarea class="form-control" id="paperNotes" rows="3"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="savePaper()">
+                        <i class="bi bi-check-circle me-1"></i>保存
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="paperDetailModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">论文详情</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="paperDetailContent">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+                    <button type="button" class="btn btn-primary" id="editPaperBtn">
+                        <i class="bi bi-pencil me-1"></i>编辑
+                    </button>
+                    <button type="button" class="btn btn-danger" id="deletePaperBtn">
+                        <i class="bi bi-trash me-1"></i>删除
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../static/js/api.js"></script>
+    <script src="../static/js/utils.js"></script>
+    <script>
+        let papers = [];
+        let tags = [];
+        let currentPage = 1;
+        let papersPerPage = 10;
+        let currentPaperId = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadPapers();
+            loadTags();
+            loadDownloadedPapers();
+        });
+
+        document.getElementById('searchInput').addEventListener('input', 
+            Utils.debounce(() => {
+                currentPage = 1;
+                filterPapers();
+            }, 300)
+        );
+
+        document.getElementById('tagFilter').addEventListener('change', () => {
+            currentPage = 1;
+            filterPapers();
+        });
+
+        async function loadPapers() {
+            try {
+                const response = await API.getPapers(1000);
+                
+                if (response.success) {
+                    papers = response.data.papers || [];
+                    updateStats();
+                    displayPapers();
+                }
+            } catch (error) {
+                Utils.showToast('加载论文失败: ' + Utils.getErrorMessage(error), 'error');
+            }
+        }
+
+        async function loadTags() {
+            try {
+                const response = await API.getAllTags();
+                
+                if (response.success) {
+                    tags = response.data.tags || [];
+                    displayTagCloud();
+                    updateTagFilter();
+                }
+            } catch (error) {
+                console.error('加载标签失败:', error);
+            }
+        }
+
+        async function loadDownloadedPapers() {
+            try {
+                const response = await API.getDownloadedPapers();
+                
+                if (response.success) {
+                    document.getElementById('downloadedPapers').textContent = 
+                        response.data.papers?.length || 0;
+                }
+            } catch (error) {
+                console.error('加载已下载论文失败:', error);
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('totalPapers').textContent = papers.length;
+            document.getElementById('totalTags').textContent = tags.length;
+            
+            const oneWeekAgo = new Date();
+            oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+            const recentCount = papers.filter(p => 
+                new Date(p.created_at) >= oneWeekAgo
+            ).length;
+            document.getElementById('recentPapers').textContent = recentCount;
+        }
+
+        function displayTagCloud() {
+            const container = document.getElementById('tagCloud');
+            if (tags.length === 0) {
+                container.innerHTML = '';
+                return;
+            }
+
+            const html = tags.map(tag => `
+                <span class="tag-badge" onclick="filterByTag('${tag}')">${tag}</span>
+            `).join('');
+            
+            container.innerHTML = html;
+        }
+
+        function updateTagFilter() {
+            const select = document.getElementById('tagFilter');
+            const currentValue = select.value;
+            
+            select.innerHTML = '<option value="">所有标签</option>' + 
+                tags.map(tag => `<option value="${tag}">${tag}</option>`).join('');
+            
+            select.value = currentValue;
+        }
+
+        function filterPapers() {
+            const searchQuery = document.getElementById('searchInput').value.toLowerCase();
+            const selectedTag = document.getElementById('tagFilter').value;
+            
+            let filtered = papers;
+            
+            if (searchQuery) {
+                filtered = filtered.filter(paper => 
+                    paper.title.toLowerCase().includes(searchQuery) ||
+                    (paper.authors && paper.authors.some(a => a.toLowerCase().includes(searchQuery))) ||
+                    (paper.abstract && paper.abstract.toLowerCase().includes(searchQuery)) ||
+                    (paper.arxiv_id && paper.arxiv_id.toLowerCase().includes(searchQuery))
+                );
+            }
+            
+            if (selectedTag) {
+                filtered = filtered.filter(paper => 
+                    paper.tags && paper.tags.includes(selectedTag)
+                );
+            }
+            
+            displayPapers(filtered);
+        }
+
+        function filterByTag(tag) {
+            document.getElementById('tagFilter').value = tag;
+            currentPage = 1;
+            filterPapers();
+            
+            document.querySelectorAll('.tag-badge').forEach(badge => {
+                badge.classList.remove('active');
+                if (badge.textContent === tag) {
+                    badge.classList.add('active');
+                }
+            });
+        }
+
+        function displayPapers(papersToShow = papers) {
+            const container = document.getElementById('papersList');
+            
+            if (papersToShow.length === 0) {
+                container.innerHTML = Utils.createEmptyState(
+                    '<i class="bi bi-inbox"></i>',
+                    '没有找到论文'
+                );
+                document.getElementById('pagination').innerHTML = '';
+                return;
+            }
+
+            const start = (currentPage - 1) * papersPerPage;
+            const end = start + papersPerPage;
+            const pagePapers = papersToShow.slice(start, end);
+
+            const html = pagePapers.map((paper, index) => `
+                <div class="card paper-card fade-in" style="animation-delay: ${index * 0.05}s">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title flex-grow-1">${Utils.escapeHtml(paper.title)}</h5>
+                            ${paper.arxiv_id ? 
+                                `<span class="badge bg-secondary ms-2">${paper.arxiv_id}</span>` : 
+                                ''}
+                        </div>
+                        ${paper.authors && paper.authors.length > 0 ? `
+                            <p class="paper-authors mb-2">
+                                <i class="bi bi-person me-1"></i>
+                                ${paper.authors.join(', ')}
+                            </p>
+                        ` : ''}
+                        ${paper.abstract ? `
+                            <p class="paper-abstract mb-2">${Utils.escapeHtml(paper.abstract)}</p>
+                        ` : ''}
+                        ${paper.tags && paper.tags.length > 0 ? `
+                            <div class="mb-2">
+                                ${paper.tags.map(tag => 
+                                    `<span class="tag-badge" onclick="filterByTag('${tag}')">${tag}</span>`
+                                ).join('')}
+                            </div>
+                        ` : ''}
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">
+                                <i class="bi bi-calendar me-1"></i>
+                                ${Utils.formatDateShort(paper.created_at)}
+                            </small>
+                            <div>
+                                <button class="btn btn-sm btn-outline-info me-2" 
+                                        onclick="viewPDF(${paper.id}, '${paper.title}')"
+                                        title="查看PDF">
+                                    <i class="bi bi-file-pdf me-1"></i>PDF
+                                </button>
+                                <button class="btn btn-sm btn-outline-primary me-2" 
+                                        onclick="showPaperDetail(${paper.id})">
+                                    <i class="bi bi-eye me-1"></i>详情
+                                </button>
+                                <button class="btn btn-sm btn-outline-secondary me-2" 
+                                        onclick="editPaper(${paper.id})">
+                                    <i class="bi bi-pencil me-1"></i>编辑
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger" 
+                                        onclick="deletePaper(${paper.id})">
+                                    <i class="bi bi-trash me-1"></i>删除
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            container.innerHTML = `
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="mb-0">共 ${papersToShow.length} 篇论文</h5>
+                </div>
+                ${html}
+            `;
+
+            displayPagination(papersToShow.length);
+        }
+
+        function displayPagination(totalItems) {
+            const totalPages = Math.ceil(totalItems / papersPerPage);
+            
+            if (totalPages <= 1) {
+                document.getElementById('pagination').innerHTML = '';
+                return;
+            }
+
+            const pagination = document.querySelector('#pagination ul');
+            let html = '';
+
+            if (currentPage > 1) {
+                html += `
+                    <li class="page-item">
+                        <a class="page-link" href="#" onclick="goToPage(${currentPage - 1})">上一页</a>
+                    </li>
+                `;
+            }
+
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === 1 || i === totalPages || (i >= currentPage - 2 && i <= currentPage + 2)) {
+                    html += `
+                        <li class="page-item ${i === currentPage ? 'active' : ''}">
+                            <a class="page-link" href="#" onclick="goToPage(${i})">${i}</a>
+                        </li>
+                    `;
+                } else if (i === currentPage - 3 || i === currentPage + 3) {
+                    html += '<li class="page-item disabled"><span class="page-link">...</span></li>';
+                }
+            }
+
+            if (currentPage < totalPages) {
+                html += `
+                    <li class="page-item">
+                        <a class="page-link" href="#" onclick="goToPage(${currentPage + 1})">下一页</a>
+                    </li>
+                `;
+            }
+
+            pagination.innerHTML = html;
+        }
+
+        function goToPage(page) {
+            currentPage = page;
+            filterPapers();
+            window.scrollTo(0, 0);
+        }
+
+        function showAddPaperModal() {
+            document.getElementById('paperModalTitle').textContent = '添加论文';
+            document.getElementById('paperForm').reset();
+            document.getElementById('paperId').value = '';
+            
+            const modal = new bootstrap.Modal(document.getElementById('paperModal'));
+            modal.show();
+        }
+
+        function editPaper(paperId) {
+            const paper = papers.find(p => p.id === paperId);
+            if (!paper) return;
+
+            document.getElementById('paperModalTitle').textContent = '编辑论文';
+            document.getElementById('paperId').value = paper.id;
+            document.getElementById('paperTitle').value = paper.title;
+            document.getElementById('paperAuthors').value = (paper.authors || []).join(', ');
+            document.getElementById('paperAbstract').value = paper.abstract || '';
+            document.getElementById('paperArxivId').value = paper.arxiv_id || '';
+            document.getElementById('paperTags').value = (paper.tags || []).join(', ');
+            document.getElementById('paperNotes').value = paper.notes || '';
+            
+            const modal = new bootstrap.Modal(document.getElementById('paperModal'));
+            modal.show();
+        }
+
+        async function savePaper() {
+            const paperId = document.getElementById('paperId').value;
+            const paperData = {
+                title: document.getElementById('paperTitle').value,
+                authors: document.getElementById('paperAuthors').value.split(',').map(a => a.trim()).filter(a => a),
+                abstract: document.getElementById('paperAbstract').value,
+                arxiv_id: document.getElementById('paperArxivId').value || null,
+                tags: document.getElementById('paperTags').value.split(',').map(t => t.trim()).filter(t => t),
+                notes: document.getElementById('paperNotes').value
+            };
+
+            if (!paperData.title) {
+                Utils.showToast('请输入论文标题', 'warning');
+                return;
+            }
+
+            try {
+                let response;
+                if (paperId) {
+                    response = await API.updatePaper(paperId, paperData);
+                } else {
+                    response = await API.createPaper(paperData);
+                }
+
+                if (response.success) {
+                    Utils.showToast(paperId ? '论文已更新' : '论文已添加', 'success');
+                    bootstrap.Modal.getInstance(document.getElementById('paperModal')).hide();
+                    loadPapers();
+                    loadTags();
+                }
+            } catch (error) {
+                Utils.showToast('保存失败: ' + Utils.getErrorMessage(error), 'error');
+            }
+        }
+
+        async function showPaperDetail(paperId) {
+            try {
+                const response = await API.getPaper(paperId);
+                
+                if (response.success) {
+                    const paper = response.data;
+                    currentPaperId = paperId;
+                    
+                    document.getElementById('paperDetailContent').innerHTML = `
+                        <div class="mb-3">
+                            <h5>${Utils.escapeHtml(paper.title)}</h5>
+                        </div>
+                        ${paper.authors && paper.authors.length > 0 ? `
+                            <div class="mb-3">
+                                <strong>作者:</strong>
+                                <p class="mb-0">${paper.authors.join(', ')}</p>
+                            </div>
+                        ` : ''}
+                        ${paper.abstract ? `
+                            <div class="mb-3">
+                                <strong>摘要:</strong>
+                                <p class="mb-0">${Utils.escapeHtml(paper.abstract)}</p>
+                            </div>
+                        ` : ''}
+                        ${paper.tags && paper.tags.length > 0 ? `
+                            <div class="mb-3">
+                                <strong>标签:</strong>
+                                <div class="mt-1">
+                                    ${paper.tags.map(tag => 
+                                        `<span class="tag-badge">${tag}</span>`
+                                    ).join('')}
+                                </div>
+                            </div>
+                        ` : ''}
+                        ${paper.arxiv_id ? `
+                            <div class="mb-3">
+                                <strong>arXiv ID:</strong> ${paper.arxiv_id}
+                                <div class="mt-1">
+                                    <a href="https://arxiv.org/abs/${paper.arxiv_id}" target="_blank" 
+                                       class="btn btn-sm btn-outline-primary me-2">
+                                        <i class="bi bi-link-45deg me-1"></i>arXiv 页面
+                                    </a>
+                                    <a href="https://arxiv.org/pdf/${paper.arxiv_id}" target="_blank" 
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-file-pdf me-1"></i>PDF 文件
+                                    </a>
+                                </div>
+                            </div>
+                        ` : ''}
+                        ${paper.notes ? `
+                            <div class="mb-3">
+                                <strong>笔记:</strong>
+                                <p class="mb-0">${Utils.escapeHtml(paper.notes)}</p>
+                            </div>
+                        ` : ''}
+                        <div class="row">
+                            <div class="col-md-6">
+                                <strong>创建时间:</strong> ${Utils.formatDate(paper.created_at)}
+                            </div>
+                            <div class="col-md-6">
+                                <strong>更新时间:</strong> ${Utils.formatDate(paper.updated_at)}
+                            </div>
+                        </div>
+                    `;
+                    
+                    const modal = new bootstrap.Modal(document.getElementById('paperDetailModal'));
+                    modal.show();
+                }
+            } catch (error) {
+                Utils.showToast('获取论文详情失败: ' + Utils.getErrorMessage(error), 'error');
+            }
+        }
+
+        document.getElementById('editPaperBtn').addEventListener('click', () => {
+            bootstrap.Modal.getInstance(document.getElementById('paperDetailModal')).hide();
+            editPaper(currentPaperId);
+        });
+
+        document.getElementById('deletePaperBtn').addEventListener('click', async () => {
+            if (!confirm('确定要删除这篇论文吗？')) {
+                return;
+            }
+
+            try {
+                const response = await API.deletePaper(currentPaperId);
+                
+                if (response.success) {
+                    Utils.showToast('论文已删除', 'success');
+                    bootstrap.Modal.getInstance(document.getElementById('paperDetailModal')).hide();
+                    loadPapers();
+                    loadTags();
+                }
+            } catch (error) {
+                Utils.showToast('删除失败: ' + Utils.getErrorMessage(error), 'error');
+            }
+        });
+
+        async function deletePaper(paperId) {
+            if (!confirm('确定要删除这篇论文吗？')) {
+                return;
+            }
+
+            try {
+                const response = await API.deletePaper(paperId);
+                
+                if (response.success) {
+                    Utils.showToast('论文已删除', 'success');
+                    loadPapers();
+                    loadTags();
+                }
+            } catch (error) {
+                Utils.showToast('删除失败: ' + Utils.getErrorMessage(error), 'error');
+            }
+        }
+
+        function viewPDF(paperId, title) {
+            const pdfUrl = `/api/management/papers/${paperId}/pdf`;
+            const downloadUrl = `/api/management/papers/${paperId}/pdf/download`;
+            
+            const modalHtml = `
+                <div class="modal fade" id="pdfModal" tabindex="-1">
+                    <div class="modal-dialog modal-xl" style="height: 90vh;">
+                        <div class="modal-content" style="height: 100%;">
+                            <div class="modal-header">
+                                <h5 class="modal-title">
+                                    <i class="bi bi-file-pdf me-2"></i>${Utils.escapeHtml(title)}
+                                </h5>
+                                <div class="ms-auto me-3">
+                                    <a href="${downloadUrl}" class="btn btn-sm btn-primary" download>
+                                        <i class="bi bi-download me-1"></i>下载PDF
+                                    </a>
+                                </div>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body" style="height: calc(100% - 60px); padding: 0;">
+                                <iframe src="${pdfUrl}" 
+                                        style="width: 100%; height: 100%; border: none;"
+                                        type="application/pdf">
+                                    <p>您的浏览器不支持PDF预览，请<a href="${downloadUrl}">下载PDF文件</a></p>
+                                </iframe>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            const existingModal = document.getElementById('pdfModal');
+            if (existingModal) {
+                existingModal.remove();
+            }
+            
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+            
+            const modal = new bootstrap.Modal(document.getElementById('pdfModal'));
+            modal.show();
+            
+            document.getElementById('pdfModal').addEventListener('hidden.bs.modal', function () {
+                this.remove();
+            });
+        }
+    </script>
+    
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="author-info">
+                    <div class="author-avatar">BD</div>
+                    <div class="author-details">
+                        <h6>Burness Duan</h6>
+                        <p>Distributed ML System Developer</p>
+                    </div>
+                </div>
+                <div class="footer-links">
+                    <a href="https://github.com/burness" target="_blank"><i class="bi bi-github me-1"></i>GitHub</a>
+                    <a href="mailto:burness1990@gmail.com"><i class="bi bi-envelope me-1"></i>Email</a>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2024 AI Reading by Burness Duan. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

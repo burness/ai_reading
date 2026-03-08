@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>论文搜索与下载 - AI Reading</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="../static/css/style.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <img src="../static/images/logo.svg" alt="AI Reading Logo">
+                AI Reading
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="index.html">
+                            <i class="bi bi-search me-1"></i>搜索下载
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="summary.html">
+                            <i class="bi bi-file-text me-1"></i>论文总结
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="library.html">
+                            <i class="bi bi-collection me-1"></i>论文库
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="settings.html">
+                            <i class="bi bi-gear me-1"></i>设置
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="container">
+            <div class="row mb-4">
+                <div class="col">
+                    <h2 class="mb-3">
+                        <i class="bi bi-search me-2"></i>论文搜索与下载
+                    </h2>
+                    <p class="text-muted">从 arXiv 搜索并下载学术论文</p>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <form id="searchForm">
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <label class="form-label">搜索类型</label>
+                                <select class="form-select" id="searchType">
+                                    <option value="keyword">关键词搜索</option>
+                                    <option value="author">作者搜索</option>
+                                    <option value="title">标题搜索</option>
+                                    <option value="category">分类搜索</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">搜索内容</label>
+                                <div class="search-box">
+                                    <i class="bi bi-search search-icon"></i>
+                                    <input type="text" class="form-control" id="searchQuery" 
+                                           placeholder="输入关键词、作者、标题或分类..." required>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">结果数量</label>
+                                <select class="form-select" id="maxResults">
+                                    <option value="5">5 条</option>
+                                    <option value="10" selected>10 条</option>
+                                    <option value="20">20 条</option>
+                                    <option value="50">50 条</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row g-3 mt-2">
+                            <div class="col-md-3">
+                                <label class="form-label">排序方式</label>
+                                <select class="form-select" id="sortBy">
+                                    <option value="relevance">相关性</option>
+                                    <option value="lastUpdatedDate" selected>最后更新</option>
+                                    <option value="submittedDate">提交日期</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">排序顺序</label>
+                                <select class="form-select" id="sortOrder">
+                                    <option value="descending">降序</option>
+                                    <option value="ascending">升序</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 d-flex align-items-end">
+                                <button type="submit" class="btn btn-primary w-100" id="searchBtn">
+                                    <i class="bi bi-search me-1"></i>搜索
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div id="searchResults">
+                <div class="empty-state">
+                    <i class="bi bi-search" style="font-size: 3rem;"></i>
+                    <p class="mt-3">输入关键词开始搜索论文</p>
+                </div>
+            </div>
+
+            <div class="modal fade" id="paperDetailModal" tabindex="-1">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">论文详情</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body" id="paperDetailContent">
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+                            <button type="button" class="btn btn-primary" id="downloadPaperBtn">
+                                <i class="bi bi-download me-1"></i>下载论文
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../static/js/api.js"></script>
+    <script src="../static/js/utils.js"></script>
+    <script>
+        let currentPaper = null;
+        const STATE_KEY = 'paperSearchState';
+        const RESULTS_KEY = 'paperSearchResults';
+
+        function savePageState() {
+            const state = {
+                searchType: document.getElementById('searchType').value,
+                query: document.getElementById('searchQuery').value,
+                maxResults: document.getElementById('maxResults').value,
+                sortBy: document.getElementById('sortBy').value,
+                sortOrder: document.getElementById('sortOrder').value,
+                timestamp: Date.now()
+            };
+            localStorage.setItem(STATE_KEY, JSON.stringify(state));
+        }
+
+        function saveSearchResults(papers) {
+            const results = {
+                papers: papers,
+                timestamp: Date.now()
+            };
+            localStorage.setItem(RESULTS_KEY, JSON.stringify(results));
+        }
+
+        function loadPageState() {
+            const savedState = localStorage.getItem(STATE_KEY);
+            if (savedState) {
+                try {
+                    const state = JSON.parse(savedState);
+                    
+                    if (state.searchType) {
+                        document.getElementById('searchType').value = state.searchType;
+                        updatePlaceholder(state.searchType);
+                    }
+                    if (state.query) {
+                        document.getElementById('searchQuery').value = state.query;
+                    }
+                    if (state.maxResults) {
+                        document.getElementById('maxResults').value = state.maxResults;
+                    }
+                    if (state.sortBy) {
+                        document.getElementById('sortBy').value = state.sortBy;
+                    }
+                    if (state.sortOrder) {
+                        document.getElementById('sortOrder').value = state.sortOrder;
+                    }
+                    
+                    return state;
+                } catch (e) {
+                    console.error('Error loading page state:', e);
+                }
+            }
+            return null;
+        }
+
+        function loadSearchResults() {
+            const savedResults = localStorage.getItem(RESULTS_KEY);
+            if (savedResults) {
+                try {
+                    const results = JSON.parse(savedResults);
+                    const hourAgo = Date.now() - (60 * 60 * 1000);
+                    
+                    if (results.timestamp > hourAgo && results.papers && results.papers.length > 0) {
+                        return results.papers;
+                    }
+                } catch (e) {
+                    console.error('Error loading search results:', e);
+                }
+            }
+            return null;
+        }
+
+        function updatePlaceholder(searchType) {
+            const queryInput = document.getElementById('searchQuery');
+            const placeholders = {
+                'keyword': '输入关键词，如: machine learning, neural network...',
+                'author': '输入作者姓名，如: LeCun, Hinton...',
+                'title': '输入标题关键词...',
+                'category': '输入分类，如: cs.AI, cs.LG, stat.ML...'
+            };
+            queryInput.placeholder = placeholders[searchType] || placeholders['keyword'];
+        }
+
+        window.addEventListener('beforeunload', savePageState);
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadPageState();
+            
+            const savedPapers = loadSearchResults();
+            if (savedPapers) {
+                displayPapers(savedPapers);
+            }
+        });
+
+        document.getElementById('searchForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            await performSearch();
+        });
+
+        async function performSearch() {
+            const searchType = document.getElementById('searchType').value;
+            const query = document.getElementById('searchQuery').value.trim();
+            const maxResults = parseInt(document.getElementById('maxResults').value);
+            const sortBy = document.getElementById('sortBy').value;
+            const sortOrder = document.getElementById('sortOrder').value;
+
+            if (!query) {
+                Utils.showToast('请输入搜索内容', 'warning');
+                return;
+            }
+
+            const resultsContainer = document.getElementById('searchResults');
+            Utils.showSkeletons(resultsContainer, maxResults);
+
+            try {
+                let response;
+                switch (searchType) {
+                    case 'keyword':
+                        response = await API.searchPapers(query, maxResults, sortBy, sortOrder);
+                        break;
+                    case 'author':
+                        response = await API.searchByAuthor(query, maxResults, sortBy, sortOrder);
+                        break;
+                    case 'title':
+                        response = await API.searchByTitle(query, maxResults, sortBy, sortOrder);
+                        break;
+                    case 'category':
+                        response = await API.searchByCategory(query, maxResults, sortBy, sortOrder);
+                        break;
+                }
+
+                if (response.success && response.data.papers.length > 0) {
+                    saveSearchResults(response.data.papers);
+                    displayPapers(response.data.papers);
+                } else {
+                    localStorage.removeItem(RESULTS_KEY);
+                    resultsContainer.innerHTML = Utils.createEmptyState(
+                        '<i class="bi bi-inbox"></i>',
+                        '未找到相关论文'
+                    );
+                }
+            } catch (error) {
+                Utils.showToast('搜索失败: ' + Utils.getErrorMessage(error), 'error');
+                resultsContainer.innerHTML = Utils.createEmptyState(
+                    '<i class="bi bi-exclamation-triangle"></i>',
+                    '搜索出错，请稍后重试'
+                );
+            }
+        }
+
+        function displayPapers(papers) {
+            const container = document.getElementById('searchResults');
+            const html = papers.map((paper, index) => `
+                <div class="card paper-card fade-in" style="animation-delay: ${index * 0.05}s">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div class="d-flex align-items-center">
+                                <input type="checkbox" class="form-check-input paper-checkbox me-2" 
+                                       value="${paper.arxiv_id}" id="checkbox-${paper.arxiv_id}">
+                                <h5 class="card-title flex-grow-1 mb-0">${Utils.escapeHtml(paper.title)}</h5>
+                            </div>
+                            <span class="badge bg-secondary ms-2">${paper.arxiv_id}</span>
+                        </div>
+                        <p class="paper-authors mb-2">
+                            <i class="bi bi-person me-1"></i>
+                            ${paper.authors.slice(0, 5).join(', ')}${paper.authors.length > 5 ? ' 等' : ''}
+                        </p>
+                        <p class="paper-abstract mb-2">${Utils.escapeHtml(paper.abstract)}</p>
+                        <div class="paper-categories mb-2">
+                            ${paper.categories.map(cat => 
+                                `<span class="badge bg-info">${cat}</span>`
+                            ).join('')}
+                        </div>
+                        <div class="paper-meta d-flex justify-content-between align-items-center">
+                            <div>
+                                <small class="text-muted me-3">
+                                    <i class="bi bi-calendar me-1"></i>
+                                    ${Utils.formatDateShort(paper.published_date)}
+                                </small>
+                                <small class="text-muted">
+                                    <i class="bi bi-arrow-repeat me-1"></i>
+                                    ${Utils.formatDateShort(paper.updated_date)}
+                                </small>
+                            </div>
+                            <div>
+                                <button class="btn btn-sm btn-outline-primary me-2" 
+                                        onclick="showPaperDetail('${paper.arxiv_id}')">
+                                    <i class="bi bi-eye me-1"></i>详情
+                                </button>
+                                <button class="btn btn-sm btn-outline-success me-2" 
+                                        onclick="summarizePaper('${paper.arxiv_id}')">
+                                    <i class="bi bi-file-text me-1"></i>总结
+                                </button>
+                                <button class="btn btn-sm btn-primary" 
+                                        onclick="downloadPaper('${paper.arxiv_id}')">
+                                    <i class="bi bi-download me-1"></i>下载
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            container.innerHTML = `
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="mb-0">找到 ${papers.length} 篇论文</h5>
+                    <button class="btn btn-sm btn-outline-primary" onclick="batchDownload()">
+                        <i class="bi bi-cloud-download me-1"></i>批量下载
+                    </button>
+                </div>
+                ${html}
+            `;
+        }
+
+        async function showPaperDetail(arxivId) {
+            try {
+                Utils.showLoading();
+                const response = await API.getPaperDetails(arxivId);
+                
+                if (response.success) {
+                    currentPaper = response.data;
+                    const paper = response.data;
+                    
+                    document.getElementById('paperDetailContent').innerHTML = `
+                        <div class="mb-3">
+                            <h5>${Utils.escapeHtml(paper.title)}</h5>
+                        </div>
+                        <div class="mb-3">
+                            <strong>作者:</strong>
+                            <p class="mb-0">${paper.authors.join(', ')}</p>
+                        </div>
+                        <div class="mb-3">
+                            <strong>摘要:</strong>
+                            <p class="mb-0">${Utils.escapeHtml(paper.abstract)}</p>
+                        </div>
+                        <div class="mb-3">
+                            <strong>分类:</strong>
+                            <div class="mt-1">
+                                ${paper.categories.map(cat => 
+                                    `<span class="badge bg-info me-1">${cat}</span>`
+                                ).join('')}
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <strong>arXiv ID:</strong> ${paper.arxiv_id}
+                            </div>
+                            <div class="col-md-6">
+                                <strong>主分类:</strong> ${paper.primary_category}
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <strong>发布日期:</strong> ${Utils.formatDate(paper.published_date)}
+                            </div>
+                            <div class="col-md-6">
+                                <strong>更新日期:</strong> ${Utils.formatDate(paper.updated_date)}
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <strong>链接:</strong>
+                            <div class="mt-1">
+                                <a href="${paper.entry_url}" target="_blank" class="btn btn-sm btn-outline-primary me-2">
+                                    <i class="bi bi-link-45deg me-1"></i>arXiv 页面
+                                </a>
+                                <a href="${paper.pdf_url}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-file-pdf me-1"></i>PDF 文件
+                                </a>
+                            </div>
+                        </div>
+                    `;
+                    
+                    const modal = new bootstrap.Modal(document.getElementById('paperDetailModal'));
+                    modal.show();
+                }
+            } catch (error) {
+                Utils.showToast('获取论文详情失败: ' + Utils.getErrorMessage(error), 'error');
+            } finally {
+                Utils.hideLoading();
+            }
+        }
+
+        async function downloadPaper(arxivId) {
+            try {
+                Utils.showLoading();
+                const response = await API.downloadPaper(arxivId);
+                
+                if (response.success) {
+                    Utils.showToast('论文下载成功', 'success');
+                }
+            } catch (error) {
+                Utils.showToast('下载失败: ' + Utils.getErrorMessage(error), 'error');
+            } finally {
+                Utils.hideLoading();
+            }
+        }
+
+        async function summarizePaper(arxivId) {
+            localStorage.setItem('selectedArxivId', arxivId);
+            window.location.href = 'summary.html';
+        }
+
+        document.getElementById('downloadPaperBtn').addEventListener('click', async () => {
+            if (currentPaper) {
+                await downloadPaper(currentPaper.arxiv_id);
+                bootstrap.Modal.getInstance(document.getElementById('paperDetailModal')).hide();
+            }
+        });
+
+        async function batchDownload() {
+            const checkboxes = document.querySelectorAll('.paper-checkbox:checked');
+            if (checkboxes.length === 0) {
+                Utils.showToast('请先选择要下载的论文', 'warning');
+                return;
+            }
+
+            const arxivIds = Array.from(checkboxes).map(cb => cb.value);
+            
+            try {
+                Utils.showLoading();
+                const response = await API.batchDownloadPapers(arxivIds);
+                
+                if (response.success) {
+                    Utils.showToast(`成功下载 ${response.data.successful}/${response.data.total} 篇论文`, 'success');
+                }
+            } catch (error) {
+                Utils.showToast('批量下载失败: ' + Utils.getErrorMessage(error), 'error');
+            } finally {
+                Utils.hideLoading();
+            }
+        }
+
+        document.getElementById('searchType').addEventListener('change', (e) => {
+            updatePlaceholder(e.target.value);
+            savePageState();
+        });
+
+        document.getElementById('searchQuery').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                performSearch();
+            }
+        });
+
+        document.getElementById('searchQuery').addEventListener('input', savePageState);
+        document.getElementById('maxResults').addEventListener('change', savePageState);
+        document.getElementById('sortBy').addEventListener('change', savePageState);
+        document.getElementById('sortOrder').addEventListener('change', savePageState);
+    </script>
+    
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="author-info">
+                    <div class="author-avatar">BD</div>
+                    <div class="author-details">
+                        <h6>Burness Duan</h6>
+                        <p>Distributed ML System Developer</p>
+                    </div>
+                </div>
+                <div class="footer-links">
+                    <a href="https://github.com/burness" target="_blank"><i class="bi bi-github me-1"></i>GitHub</a>
+                    <a href="mailto:burness1990@gmail.com"><i class="bi bi-envelope me-1"></i>Email</a>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2024 AI Reading by Burness Duan. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
